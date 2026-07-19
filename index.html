@@ -7,98 +7,550 @@
     <title>National Park Tracker</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f3f6f1;
-            color: #243024;
             margin: 0;
             padding: 20px;
+            background-color: #edf2e8;
+            color: #263126;
+            font-family: Arial, sans-serif;
         }
 
         .container {
-            max-width: 700px;
-            margin: auto;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
         }
 
         h1 {
-            text-align: center;
+            margin-bottom: 8px;
             color: #285430;
+            text-align: center;
+        }
+
+        .intro {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #596459;
+            text-align: center;
         }
 
         .summary {
-            background-color: white;
-            padding: 20px;
             margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .summary-number {
+            margin: 0 0 8px;
+            color: #285430;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            margin-top: 14px;
+            overflow: hidden;
+            background-color: #dfe5da;
+            border-radius: 20px;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background-color: #4f7d55;
+            transition: width 0.3s ease;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #bdc8b8;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 16px;
+        }
+
+        .results-info {
+            margin-bottom: 12px;
+            color: #596459;
+        }
+
+        .park-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .park {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px;
+            background-color: white;
+            border-left: 6px solid transparent;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .park.visited {
+            border-left-color: #4f7d55;
+            background-color: #f7fbf5;
+        }
+
+        .park-info {
+            min-width: 0;
+        }
+
+        .park-name {
+            margin: 0 0 6px;
+            color: #263126;
+            font-size: 18px;
+        }
+
+        .park-location {
+            margin: 0;
+            color: #6b7569;
+            font-size: 14px;
+        }
+
+        .visit-controls {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .visit-count {
+            min-width: 32px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .count-button {
+            width: 38px;
+            height: 38px;
+            background-color: #3d7045;
+            color: white;
+        }
+
+        .count-button:hover {
+            background-color: #285430;
+        }
+
+        .minus-button {
+            background-color: #7c8979;
+        }
+
+        .minus-button:hover {
+            background-color: #5f695d;
+        }
+
+        .reset-button {
+            margin-top: 25px;
+            padding: 11px 18px;
+            background-color: #8c3e35;
+            color: white;
+        }
+
+        .reset-button:hover {
+            background-color: #692c26;
+        }
+
+        .reset-area {
+            text-align: center;
+        }
+
+        .empty-message {
+            padding: 30px;
+            background-color: white;
             border-radius: 10px;
             text-align: center;
         }
 
-        .park {
-            background-color: white;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
 
-        .park-name {
-            font-weight: bold;
-        }
+            .filters {
+                grid-template-columns: 1fr;
+            }
 
-        button {
-            background-color: #3d7045;
-            color: white;
-            border: none;
-            padding: 9px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+            .park {
+                align-items: flex-start;
+                flex-direction: column;
+            }
 
-        button:hover {
-            background-color: #285430;
+            .visit-controls {
+                width: 100%;
+                justify-content: flex-end;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
+    <main class="container">
 
         <h1>National Park Tracker</h1>
 
-        <div class="summary">
-            <p>Visited parks: 0 / 5</p>
-            <p>Progress: 0 %</p>
+        <p class="intro">
+            Track the U.S. National Parks you have visited.
+        </p>
+
+        <section class="summary">
+            <p class="summary-number" id="visitedSummary">
+                Visited parks: 0 / 63
+            </p>
+
+            <p id="progressText">
+                Progress: 0 %
+            </p>
+
+            <p id="totalVisitsText">
+                Total visits: 0
+            </p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <section class="filters">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search parks..."
+                aria-label="Search parks"
+            >
+
+            <select id="stateFilter" aria-label="Filter by state">
+                <option value="all">All states and territories</option>
+            </select>
+        </section>
+
+        <p class="results-info" id="resultsInfo"></p>
+
+        <section class="park-list" id="parkList"></section>
+
+        <div class="reset-area">
+            <button class="reset-button" id="resetButton">
+                Reset all visits
+            </button>
         </div>
 
-        <div class="park">
-            <span class="park-name">Acadia National Park</span>
-            <button>Visited</button>
-        </div>
+    </main>
 
-        <div class="park">
-            <span class="park-name">Grand Canyon National Park</span>
-            <button>Visited</button>
-        </div>
+    <script>
+        const parks = [
+            { name: "Acadia National Park", states: ["Maine"] },
+            { name: "National Park of American Samoa", states: ["American Samoa"] },
+            { name: "Arches National Park", states: ["Utah"] },
+            { name: "Badlands National Park", states: ["South Dakota"] },
+            { name: "Big Bend National Park", states: ["Texas"] },
+            { name: "Biscayne National Park", states: ["Florida"] },
+            { name: "Black Canyon of the Gunnison National Park", states: ["Colorado"] },
+            { name: "Bryce Canyon National Park", states: ["Utah"] },
+            { name: "Canyonlands National Park", states: ["Utah"] },
+            { name: "Capitol Reef National Park", states: ["Utah"] },
+            { name: "Carlsbad Caverns National Park", states: ["New Mexico"] },
+            { name: "Channel Islands National Park", states: ["California"] },
+            { name: "Congaree National Park", states: ["South Carolina"] },
+            { name: "Crater Lake National Park", states: ["Oregon"] },
+            { name: "Cuyahoga Valley National Park", states: ["Ohio"] },
+            { name: "Death Valley National Park", states: ["California", "Nevada"] },
+            { name: "Denali National Park", states: ["Alaska"] },
+            { name: "Dry Tortugas National Park", states: ["Florida"] },
+            { name: "Everglades National Park", states: ["Florida"] },
+            { name: "Gates of the Arctic National Park", states: ["Alaska"] },
+            { name: "Gateway Arch National Park", states: ["Missouri", "Illinois"] },
+            { name: "Glacier National Park", states: ["Montana"] },
+            { name: "Glacier Bay National Park", states: ["Alaska"] },
+            { name: "Grand Canyon National Park", states: ["Arizona"] },
+            { name: "Grand Teton National Park", states: ["Wyoming"] },
+            { name: "Great Basin National Park", states: ["Nevada"] },
+            { name: "Great Sand Dunes National Park", states: ["Colorado"] },
+            { name: "Great Smoky Mountains National Park", states: ["Tennessee", "North Carolina"] },
+            { name: "Guadalupe Mountains National Park", states: ["Texas"] },
+            { name: "Haleakalā National Park", states: ["Hawaii"] },
+            { name: "Hawaiʻi Volcanoes National Park", states: ["Hawaii"] },
+            { name: "Hot Springs National Park", states: ["Arkansas"] },
+            { name: "Indiana Dunes National Park", states: ["Indiana"] },
+            { name: "Isle Royale National Park", states: ["Michigan"] },
+            { name: "Joshua Tree National Park", states: ["California"] },
+            { name: "Katmai National Park", states: ["Alaska"] },
+            { name: "Kenai Fjords National Park", states: ["Alaska"] },
+            { name: "Kings Canyon National Park", states: ["California"] },
+            { name: "Kobuk Valley National Park", states: ["Alaska"] },
+            { name: "Lake Clark National Park", states: ["Alaska"] },
+            { name: "Lassen Volcanic National Park", states: ["California"] },
+            { name: "Mammoth Cave National Park", states: ["Kentucky"] },
+            { name: "Mesa Verde National Park", states: ["Colorado"] },
+            { name: "Mount Rainier National Park", states: ["Washington"] },
+            { name: "New River Gorge National Park and Preserve", states: ["West Virginia"] },
+            { name: "North Cascades National Park", states: ["Washington"] },
+            { name: "Olympic National Park", states: ["Washington"] },
+            { name: "Petrified Forest National Park", states: ["Arizona"] },
+            { name: "Pinnacles National Park", states: ["California"] },
+            { name: "Redwood National Park", states: ["California"] },
+            { name: "Rocky Mountain National Park", states: ["Colorado"] },
+            { name: "Saguaro National Park", states: ["Arizona"] },
+            { name: "Sequoia National Park", states: ["California"] },
+            { name: "Shenandoah National Park", states: ["Virginia"] },
+            { name: "Theodore Roosevelt National Park", states: ["North Dakota"] },
+            { name: "Virgin Islands National Park", states: ["U.S. Virgin Islands"] },
+            { name: "Voyageurs National Park", states: ["Minnesota"] },
+            { name: "White Sands National Park", states: ["New Mexico"] },
+            { name: "Wind Cave National Park", states: ["South Dakota"] },
+            { name: "Wrangell–St. Elias National Park", states: ["Alaska"] },
+            { name: "Yellowstone National Park", states: ["Wyoming", "Montana", "Idaho"] },
+            { name: "Yosemite National Park", states: ["California"] },
+            { name: "Zion National Park", states: ["Utah"] }
+        ];
 
-        <div class="park">
-            <span class="park-name">Yellowstone National Park</span>
-            <button>Visited</button>
-        </div>
+        const storageKey = "nationalParkVisits";
 
-        <div class="park">
-            <span class="park-name">Yosemite National Park</span>
-            <button>Visited</button>
-        </div>
+        let visits = loadVisits();
 
-        <div class="park">
-            <span class="park-name">Zion National Park</span>
-            <button>Visited</button>
-        </div>
+        const parkList = document.getElementById("parkList");
+        const searchInput = document.getElementById("searchInput");
+        const stateFilter = document.getElementById("stateFilter");
+        const visitedSummary = document.getElementById("visitedSummary");
+        const progressText = document.getElementById("progressText");
+        const totalVisitsText = document.getElementById("totalVisitsText");
+        const progressFill = document.getElementById("progressFill");
+        const resultsInfo = document.getElementById("resultsInfo");
+        const resetButton = document.getElementById("resetButton");
 
-    </div>
+        function loadVisits() {
+            const savedVisits = localStorage.getItem(storageKey);
+
+            if (!savedVisits) {
+                return {};
+            }
+
+            try {
+                return JSON.parse(savedVisits);
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function saveVisits() {
+            localStorage.setItem(storageKey, JSON.stringify(visits));
+        }
+
+        function getVisitCount(parkName) {
+            return visits[parkName] || 0;
+        }
+
+        function changeVisitCount(parkName, amount) {
+            const currentCount = getVisitCount(parkName);
+            const newCount = Math.max(0, currentCount + amount);
+
+            if (newCount === 0) {
+                delete visits[parkName];
+            } else {
+                visits[parkName] = newCount;
+            }
+
+            saveVisits();
+            renderParks();
+            updateSummary();
+        }
+
+        function createStateOptions() {
+            const states = [
+                ...new Set(
+                    parks.flatMap(park => park.states)
+                )
+            ].sort((a, b) => a.localeCompare(b));
+
+            states.forEach(state => {
+                const option = document.createElement("option");
+                option.value = state;
+                option.textContent = state;
+                stateFilter.appendChild(option);
+            });
+        }
+
+        function getFilteredParks() {
+            const searchTerm = searchInput.value
+                .trim()
+                .toLowerCase();
+
+            const selectedState = stateFilter.value;
+
+            return parks.filter(park => {
+                const nameMatches = park.name
+                    .toLowerCase()
+                    .includes(searchTerm);
+
+                const stateMatches =
+                    selectedState === "all" ||
+                    park.states.includes(selectedState);
+
+                return nameMatches && stateMatches;
+            });
+        }
+
+        function renderParks() {
+            const filteredParks = getFilteredParks();
+
+            parkList.innerHTML = "";
+
+            resultsInfo.textContent =
+                `Showing ${filteredParks.length} of ${parks.length} parks`;
+
+            if (filteredParks.length === 0) {
+                const emptyMessage = document.createElement("div");
+                emptyMessage.className = "empty-message";
+                emptyMessage.textContent = "No parks found.";
+                parkList.appendChild(emptyMessage);
+                return;
+            }
+
+            filteredParks.forEach(park => {
+                const count = getVisitCount(park.name);
+
+                const parkCard = document.createElement("article");
+                parkCard.className = "park";
+
+                if (count > 0) {
+                    parkCard.classList.add("visited");
+                }
+
+                const parkInfo = document.createElement("div");
+                parkInfo.className = "park-info";
+
+                const parkName = document.createElement("h2");
+                parkName.className = "park-name";
+                parkName.textContent = park.name;
+
+                const parkLocation = document.createElement("p");
+                parkLocation.className = "park-location";
+                parkLocation.textContent = park.states.join(", ");
+
+                parkInfo.appendChild(parkName);
+                parkInfo.appendChild(parkLocation);
+
+                const controls = document.createElement("div");
+                controls.className = "visit-controls";
+
+                const minusButton = document.createElement("button");
+                minusButton.className = "count-button minus-button";
+                minusButton.textContent = "−";
+                minusButton.setAttribute(
+                    "aria-label",
+                    `Remove one visit from ${park.name}`
+                );
+
+                minusButton.addEventListener("click", () => {
+                    changeVisitCount(park.name, -1);
+                });
+
+                const visitCount = document.createElement("span");
+                visitCount.className = "visit-count";
+                visitCount.textContent = count;
+
+                const plusButton = document.createElement("button");
+                plusButton.className = "count-button";
+                plusButton.textContent = "+";
+                plusButton.setAttribute(
+                    "aria-label",
+                    `Add one visit to ${park.name}`
+                );
+
+                plusButton.addEventListener("click", () => {
+                    changeVisitCount(park.name, 1);
+                });
+
+                controls.appendChild(minusButton);
+                controls.appendChild(visitCount);
+                controls.appendChild(plusButton);
+
+                parkCard.appendChild(parkInfo);
+                parkCard.appendChild(controls);
+
+                parkList.appendChild(parkCard);
+            });
+        }
+
+        function updateSummary() {
+            const visitedParks = parks.filter(
+                park => getVisitCount(park.name) > 0
+            ).length;
+
+            const totalVisits = parks.reduce(
+                (total, park) => total + getVisitCount(park.name),
+                0
+            );
+
+            const percentage = Math.round(
+                (visitedParks / parks.length) * 100
+            );
+
+            visitedSummary.textContent =
+                `Visited parks: ${visitedParks} / ${parks.length}`;
+
+            progressText.textContent =
+                `Progress: ${percentage} %`;
+
+            totalVisitsText.textContent =
+                `Total visits: ${totalVisits}`;
+
+            progressFill.style.width = `${percentage}%`;
+        }
+
+        function resetAllVisits() {
+            const confirmed = window.confirm(
+                "Are you sure you want to reset all visit counts?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            visits = {};
+            saveVisits();
+            renderParks();
+            updateSummary();
+        }
+
+        searchInput.addEventListener("input", renderParks);
+        stateFilter.addEventListener("change", renderParks);
+        resetButton.addEventListener("click", resetAllVisits);
+
+        createStateOptions();
+        renderParks();
+        updateSummary();
+    </script>
 
 </body>
 </html>

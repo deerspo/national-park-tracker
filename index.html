@@ -3,11 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>National Park Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f6f1;
+            color: #243024;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #285430;
+        }
+
+        .summary {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .park {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .park-name {
+            font-weight: bold;
+        }
+
+        button {
+            background-color: #3d7045;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #285430;
+        }
+    </style>
 </head>
 
 <body>
-    <h1>National Park Tracker</h1>
-    <p>Tänne tulee lista kansallispuistoista.</p>
+
+    <div class="container">
+
+        <h1>National Park Tracker</h1>
+
+        <div class="summary">
+            <p>Visited parks: 0 / 5</p>
+            <p>Progress: 0 %</p>
+        </div>
+
+        <div class="park">
+            <span class="park-name">Acadia National Park</span>
+            <button>Visited</button>
+        </div>
+
+        <div class="park">
+            <span class="park-name">Grand Canyon National Park</span>
+            <button>Visited</button>
+        </div>
+
+        <div class="park">
+            <span class="park-name">Yellowstone National Park</span>
+            <button>Visited</button>
+        </div>
+
+        <div class="park">
+            <span class="park-name">Yosemite National Park</span>
+            <button>Visited</button>
+        </div>
+
+        <div class="park">
+            <span class="park-name">Zion National Park</span>
+            <button>Visited</button>
+        </div>
+
+    </div>
+
 </body>
 </html>
